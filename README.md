@@ -140,21 +140,14 @@ Application Features
 
 The Streamlit application provides:
 
-✅ Property valuation
-
-✅ Renovation scenario modeling
-
-✅ After Repair Value estimation
-
-✅ ROI calculation
-
-✅ Profit estimation
-
-✅ Investment scoring
-
-✅ Investment recommendation engine
-
-✅ Downloadable investment reports
+Property valuation
+Renovation scenario modeling
+After Repair Value estimation
+ROI calculation
+Profit estimation
+Investment scoring
+Investment recommendation engine
+Downloadable investment reports
 
 Example Analysis
 Inputs
@@ -238,33 +231,9 @@ If not, navigate to:
 
 http://localhost:8501
 
-Future Enhancements
-Zillow API integration
-Google Maps integration
-Advanced renovation planning
-PDF investor reports
-Property comparison tools
-Streamlit Cloud deployment
-Docker containerization
-Automated market analysis
-Technologies Used
-Python
-Pandas
-NumPy
-Matplotlib
-Seaborn
-Scikit-Learn
-Random Forest Regression
-Joblib
-Streamlit
-Git
-GitHub
+
 Author
-
 Alexis Godinez
-
-Master of Science in Business Analytics
-
+MSBA Program
 University of the Pacific
-
 Stockton, California
