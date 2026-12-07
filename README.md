@@ -289,3 +289,9 @@ If it is missing, regenerate it by running:
 python app_model.py
 
 This will generate a new trained model and save it in the models folder.
+
+### ENV and API key
+https://terrascoutx.com/developers/
+Go onto this website and register for a API key to paste in the file called ENV
+
+After that, Address and information can be used more accurately 
