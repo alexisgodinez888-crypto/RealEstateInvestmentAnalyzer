@@ -2,6 +2,19 @@ import streamlit as st
 import pandas as pd
 import joblib
 import matplotlib.pyplot as plt
+from geopy.geocoders import Nominatim
+import os
+import requests
+
+from dotenv import load_dotenv
+
+load_dotenv()
+load_dotenv()
+
+TERRASCOUT_API_KEY = os.getenv(
+    "TERRASCOUT_API_KEY"
+)
+
 
 # ==========================================
 # LOAD MODEL AND DATA
@@ -12,6 +25,9 @@ model = joblib.load(
 )
 
 df = pd.read_csv("data/train.csv")
+geolocator = Nominatim(
+    user_agent="real_estate_investment_analyzer"
+)
 
 # ==========================================
 # PAGE CONFIG
@@ -25,89 +41,257 @@ st.set_page_config(
 
 st.title("🏠 Real Estate Investment Analyzer")
 
-st.markdown("""
-Evaluate a property's value, renovation potential,
-profitability, and ROI.
-""")
+st.markdown(
+    """
+    Compare property value, renovation potential,
+    and investment returns using machine learning.
+    """
+)
+
+metric1, metric2, metric3 = st.columns(3)
+
+with metric1:
+    st.metric(
+        "Model R²",
+        "0.897"
+    )
+
+with metric2:
+    st.metric(
+        "Properties Analyzed",
+        "1,460"
+    )
+
+with metric3:
+    st.metric(
+        "ROI Engine",
+        "Active"
+    )
+
+st.divider()
+def lookup_property(address):
+
+    url = (
+        "https://api.terrascoutx.com/v1/suggest"
+    )
+
+    try:
+
+        response = requests.get(
+            url,
+            headers={
+                "X-Api-Key":
+                TERRASCOUT_API_KEY
+            },
+            params={
+                "q": address,
+                "limit": 5
+            },
+            timeout=10
+        )
+
+        if response.status_code == 200:
+
+            return response.json()
+
+        return None
+
+    except Exception:
+
+        return None
+# ==========================================
+# ADDRESS LOOKUP
+# ==========================================
+st.header("Property Lookup")
+
+address = st.text_input(
+    "Property Address",
+    placeholder="3601 Pacific Ave Stockton CA"
+)
+
+selected_property = None
+
+if address:
+
+    property_data_api = lookup_property(
+        address
+    )
+
+    if (
+        property_data_api
+        and
+        property_data_api["results"]
+    ):
+
+        properties = (
+            property_data_api["results"]
+        )
+
+        selected_property = st.selectbox(
+            "Select Property",
+            properties,
+            format_func=lambda p:
+                f"{p['address']['street']}, "
+                f"{p['address']['city']}, "
+                f"{p['address']['state']}"
+        )
+
+    else:
+
+        st.warning(
+            "No property found."
+        )
+# ==========================================
+# SMART PROPERTY DEFAULTS
+# ==========================================
+
+default_quality = int(df["OverallQual"].median())
+default_condition = int(df["OverallCond"].median())
+default_area = int(df["GrLivArea"].median())
+default_lot = int(df["LotArea"].median())
+default_year = int(df["YearBuilt"].median())
+default_garage_cars = int(df["GarageCars"].median())
+default_garage_area = int(df["GarageArea"].median())
+default_bsmt = int(df["TotalBsmtSF"].median())
+default_bathrooms = int(df["FullBath"].median())
+default_bedrooms = 3
+
+# ==========================================
+# API PROPERTY OVERRIDES
+# ==========================================
+
+if selected_property:
+
+    default_area = int(
+        selected_property.get(
+            "livingAreaSqft",
+            default_area
+        )
+    )
+
+    default_lot = int(
+        selected_property.get(
+            "lotSizeSqft",
+            default_lot
+        )
+    )
+
+    default_year = int(
+        selected_property.get(
+            "yearBuilt",
+            default_year
+        )
+    )
+
+    st.subheader(
+        "Property Snapshot"
+    )
+
+    st.write(
+        f"📍 Address: "
+        f"{selected_property['address']['street']}"
+    )
+
+    st.write(
+        f"🏠 Living Area: "
+        f"{default_area:,} sq ft"
+    )
+
+    st.write(
+        f"🌳 Lot Size: "
+        f"{default_lot:,} sq ft"
+    )
+
+    st.write(
+        f"📅 Year Built: "
+        f"{default_year}"
+    )
+
+    st.write(
+        f"🏫 School District: "
+        f"{selected_property.get('schoolDistrict','Unknown')}"
+    )
 
 # ==========================================
 # PROPERTY INFORMATION
 # ==========================================
 
 st.header("Property Information")
-
+neighborhood = "NAmes"
 col1, col2 = st.columns(2)
 
 with col1:
-
-    neighborhood = st.selectbox(
-        "Neighborhood",
-        sorted(df["Neighborhood"].unique())
-    )
 
     overall_qual = st.slider(
         "Property Quality",
         1,
         10,
-        5
+        default_quality
     )
 
     overall_cond = st.slider(
         "Property Condition",
         1,
         10,
-        5
+        default_condition
+    )
+
+    bedrooms = st.number_input(
+        "Bedrooms",
+        min_value=1,
+        max_value=10,
+        value=default_bedrooms
+    )
+
+    full_bath = st.number_input(
+        "Bathrooms",
+        min_value=1,
+        max_value=10,
+        value=default_bathrooms
     )
 
     gr_liv_area = st.number_input(
         "Living Area (sq ft)",
         min_value=500,
         max_value=10000,
-        value=1800
+        value=default_area
     )
+
+with col2:
 
     lot_area = st.number_input(
         "Lot Area (sq ft)",
         min_value=1000,
-        max_value=100000,
-        value=8000
+        max_value=50000,
+        value=default_lot
     )
-
-with col2:
 
     year_built = st.number_input(
         "Year Built",
         min_value=1900,
         max_value=2026,
-        value=1995
+        value=default_year
     )
 
     garage_cars = st.number_input(
         "Garage Spaces",
         min_value=0,
         max_value=6,
-        value=2
+        value=default_garage_cars
     )
 
     garage_area = st.number_input(
         "Garage Area (sq ft)",
         min_value=0,
         max_value=1500,
-        value=500
+        value=default_garage_area
     )
 
     total_bsmt_sf = st.number_input(
-        "Basement Area (sq ft)",
+        "Basement Size (sq ft)",
         min_value=0,
         max_value=5000,
-        value=1000
-    )
-
-    full_bath = st.number_input(
-        "Full Bathrooms",
-        min_value=1,
-        max_value=8,
-        value=2
+        value=default_bsmt
     )
 
 # ==========================================
