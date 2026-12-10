@@ -156,7 +156,7 @@ cd RealEstateInvestmentAnalyzer
 
 ### Create a Virtual Environment
 Create an isolated Python environment for the project:
-python -m venv .venv
+py -m venv .venv
 
 ### Activate the Virtual Environment
 #### Windows (PowerShell)
